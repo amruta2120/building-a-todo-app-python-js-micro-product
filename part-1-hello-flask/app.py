@@ -31,6 +31,19 @@ def about():
     """About page - information about the app"""
     return render_template('about.html')
 
+@app.route('/services')
+def services():
+    """Services page - Services"""
+    return render_template('services.html')
+
+
+@app.route('/plain')
+def plain():
+    return "Hello World!"
+    
+@app.route('/hello/<name>')
+def hello(name):
+    return f"Hello, {name}!"
 
 @app.route('/contact')
 def contact():
@@ -44,9 +57,9 @@ def contact():
 if __name__ == '__main__':
     print("\n" + "="*50)
     print("  Part 1: Hello Flask")
-    print("  Open: http://127.0.0.1:5000")
+    print("  Open: http://127.0.0.1:8080")
     print("="*50 + "\n")
-    app.run(debug=True)
+    app.run(debug=True, port=8080)
 
 
 # ============================================
