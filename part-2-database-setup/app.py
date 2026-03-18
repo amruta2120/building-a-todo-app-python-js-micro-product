@@ -47,7 +47,8 @@ def test_db():
         user = User(
             username='testuser',
             email='test@example.com',
-            password_hash='temporary'
+            password_hash='temporarpython app.pyy',
+            phone=7894561230
         )
         db.session.add(user)
         db.session.commit()

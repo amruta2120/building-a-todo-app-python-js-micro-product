@@ -1,5 +1,5 @@
 # =============================================================================
-# Part 3: User Registratioerrorn
+# Part 3: User Registration
 # =============================================================================
 # Now we add user registration.
 # We will learn:
@@ -13,9 +13,11 @@ from models import db, User, init_db
 
 app = Flask(__name__)
 
+# Database configuration
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///todo.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
+# Initialize database
 init_db(app)
 
 
@@ -50,47 +52,68 @@ def users_page():
 def api_register():
     """
     Register a new user.
-
     Receives JSON: { "username": "...", "email": "...", "password": "..." }
     """
-    data = request.get_json()
-    print(data)
 
-    # Validate input
+    data = request.get_json()
+
+    # Check if request contains JSON data
     if not data:
         return jsonify({'error': 'No data provided'}), 400
 
-    username = data.get('username',None)
-    print(username)
-    email = data.get('email', None)
-    print(email)
-    password = data.get('password', None)
-    print(password)
+    username = data.get('username')
+    email = data.get('email')
+    password = data.get('password')
 
+    # ---------------------------
+    # Username validation
+    # ---------------------------
     if not username:
-        print('username is missing')
         return jsonify({'error': 'Username is required'}), 400
+
+    if not username.isalnum():
+        return jsonify({'error': 'Username must contain only letters and numbers'}), 400
+
+
+    # ---------------------------
+    # Email validation
+    # ---------------------------
     if not email:
-        print('email is missing')
         return jsonify({'error': 'Email is required'}), 400
+
+    if '@' not in email:
+        return jsonify({'error': 'Invalid email format'}), 400
+
+
+    # ---------------------------
+    # Password validation
+    # ---------------------------
     if not password:
-        print('password is missing')
         return jsonify({'error': 'Password is required'}), 400
 
+    if len(password) < 6:
+        return jsonify({'error': 'Password must be at least 6 characters'}), 400
+
+
+    # ---------------------------
     # Check if user already exists
+    # ---------------------------
     if User.query.filter_by(email=email).first():
         return jsonify({'error': 'Email already registered'}), 400
 
     if User.query.filter_by(username=username).first():
         return jsonify({'error': 'Username already taken'}), 400
 
+
+    # ---------------------------
     # Create new user
-    # NOTE: We're storing password directly here (NOT secure!)
-    # We'll add proper password hashing in Part 4
+    # ---------------------------
+    # NOTE: Password stored as plain text (for learning only)
+    # Will be hashed in Part 4
     new_user = User(
         username=username,
         email=email,
-        password_hash=password  # This will be fixed in Part 4
+        password_hash=password
     )
 
     db.session.add(new_user)
@@ -100,13 +123,17 @@ def api_register():
 
 
 # =============================================================================
-# RUN THE SERVER
+# RUN SERVER
 # =============================================================================
+
 if __name__ == '__main__':
     print("\n" + "="*50)
-    print("  Part 3: User Registration")
-    print("  Open: http://127.0.0.1:5000")
+    print(" Part 3: User Registration")
+    print(" Open: http://127.0.0.1:5000")
+    print(" Register: http://127.0.0.1:5000/register")
+    print(" Users: http://127.0.0.1:5000/users")
     print("="*50 + "\n")
+
     app.run(debug=True)
 
 
